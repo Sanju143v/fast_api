@@ -1,78 +1,135 @@
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel 
-from typing import List, Optional
+from pydantic import BaseModel
+from typing import Dict, Optional
+import json
+import os
 
-app = FastAPI()
+app = FastAPI(title="Student CRUD API with Dictionary Storage")
 
-# In-memory database
-students_db = []
+# JSON file path
+JSON_FILE = "students.json"
 
+# In-memory storage
+students_db: Dict[int, dict] = {}
+student_id_counter = {"current": 1}
+
+
+# Helper functions for JSON persistence
+def save_to_json():
+    """Save the dictionary to JSON file"""
+    data = {
+        "students": students_db,
+        "next_id": student_id_counter["current"]
+    }
+    with open(JSON_FILE, "w") as f:
+        json.dump(data, f, indent=2)
+
+
+def load_from_json():
+    """Load the dictionary from JSON file"""
+    global students_db, student_id_counter
+    if os.path.exists(JSON_FILE):
+        with open(JSON_FILE, "r") as f:
+            data = json.load(f)
+            students_db = {int(k): v for k, v in data.get("students", {}).items()}
+            student_id_counter["current"] = data.get("next_id", 1)
+
+
+# Load existing data on startup
+load_from_json()
+
+
+# Pydantic models
 class Student(BaseModel):
     name: str
-    email : str
-    age: int 
-    Roll_no: int 
-    Department: str
+    email: str
+    age: int
+    Roll_number: int
+    course: str
+
 
 class StudentResponse(BaseModel):
+    id: int
     name: str
-    email : str
-    age: int 
-    Roll_no: int 
-    Department: str
-    
-@app.get("/")
-def read_root():
-    return {"Paalalli": "Huli"}
+    email: str
+    age: int
+    Roll_number: int
+    course: str
 
-# Create a student
-@app.post("/students/", response_model=StudentResponse)
-def create_student(student: Student):
-    # Check if student with same Roll_no exists
-    for s in students_db:
-        if s.Roll_no == student.Roll_no:
-            raise HTTPException(status_code=400, detail="Student with this Roll No already exists")
-    
-    students_db.append(student)
-    return student
 
-# Get all students
-@app.get("/students/", response_model=List[StudentResponse])
-def get_students():
+# CRUD Functions
+def create_student_func(student: Student) -> StudentResponse:
+    student_id = student_id_counter["current"]
+    student_data = student.model_dump()
+    students_db[student_id] = student_data
+    student_id_counter["current"] += 1
+    save_to_json()
+    return StudentResponse(id=student_id, **student_data)
+
+
+def get_all_students_func() -> Dict[int, dict]:
     return students_db
 
-# Get a single student by Roll_no
-@app.get("/students/{roll_no}", response_model=StudentResponse)
-def get_student(roll_no: int):
-    for student in students_db:
-        if student.Roll_no == roll_no:
-            return student
-    raise HTTPException(status_code=404, detail="Student not found")
 
-# Update a student
-@app.put("/students/{roll_no}", response_model=StudentResponse)
-def update_student(roll_no: int, updated_student: Student):
-    for i, student in enumerate(students_db):
-        if student.Roll_no == roll_no:
-            # Update the student record
-            students_db[i] = updated_student
-            return updated_student
-    raise HTTPException(status_code=404, detail="Student not found")
-
-# Delete a student
-@app.delete("/students/{roll_no}")
-def delete_student(roll_no: int):
-    for i, student in enumerate(students_db):
-        if student.Roll_no == roll_no:
-            del students_db[i]
-            return {"message": "Student deleted successfully"}
-    raise HTTPException(status_code=404, detail="Student not found")
+def get_student_func(student_id: int) -> StudentResponse:
+    if student_id not in students_db:
+        raise HTTPException(status_code=404, detail="Student not found")
+    return StudentResponse(id=student_id, **students_db[student_id])
 
 
-@app.delete("/students/{roll_no}")
-def delete_student(roll_no: int):
-    for i, student in enumerate(students_db):
-        if student.Roll_no == roll_no:
-            del students_db[i]
-            return {"message": "Sade sanjay_V gandu sanjay"}
-    raise HTTPException(status_code=404, detail="Student not found")
+def update_student_func(student_id: int, student: Student) -> StudentResponse:
+    if student_id not in students_db:
+        raise HTTPException(status_code=404, detail="Student not found")
+    student_data = student.model_dump()
+    students_db[student_id] = student_data
+    save_to_json()
+    return StudentResponse(id=student_id, **student_data)
+
+
+def delete_student_func(student_id: int) -> dict:
+    if student_id not in students_db:
+        raise HTTPException(status_code=404, detail="Student not found")
+    deleted_student = students_db.pop(student_id)
+    save_to_json()
+    return {"message": "Student deleted successfully", "deleted_student": deleted_student}
+
+
+# Routes
+@app.get("/")
+def root():
+    return {"message": "Student Management API with Dictionary Storage"}
+
+
+@app.get("/storage")
+def view_storage():
+    """Display the internal dictionary storage for showcase purposes"""
+    return {
+        "students_db": students_db,
+        "total_students": len(students_db),
+        "next_id": student_id_counter["current"]
+    }
+
+
+@app.post("/students/", response_model=StudentResponse, status_code=201)
+def create_student(student: Student):
+    return create_student_func(student)
+
+
+@app.get("/students/")
+def get_all_students():
+    return get_all_students_func()
+
+
+@app.get("/students/{student_id}", response_model=StudentResponse)
+def get_student(student_id: int):
+    return get_student_func(student_id)
+
+
+@app.put("/students/{student_id}", response_model=StudentResponse)
+def update_student(student_id: int, student: Student):
+    return update_student_func(student_id, student)
+
+
+@app.delete("/students/{student_id}")
+def delete_student(student_id: int):
+    return delete_student_func(student_id)

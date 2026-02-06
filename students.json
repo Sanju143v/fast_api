@@ -1,0 +1,75 @@
+{
+  "students": {
+    "1": {
+      "name": "paalalli huli",
+      "email": "huli@gmail.com",
+      "age": 120,
+      "course": "Animality"
+    },
+    "2": {
+      "name": "paalalli huli",
+      "email": "huli@gmail.com",
+      "age": 120,
+      "course": "Animality"
+    },
+    "3": {
+      "name": "paalalli huli",
+      "email": "huli@gmail.com",
+      "age": 120,
+      "course": "Animality"
+    },
+    "4": {
+      "name": "paalalli huli",
+      "email": "huli@gmail.com",
+      "age": 120,
+      "course": "Animality"
+    },
+    "5": {
+      "name": "paalalli",
+      "email": "huli@gmail.com",
+      "age": 120,
+      "course": "Animality"
+    },
+    "6": {
+      "name": "paalalli huli",
+      "email": "huli@gmail.com",
+      "age": 120,
+      "course": "Animality"
+    },
+    "7": {
+      "name": "paalalli",
+      "email": "huli@gmail.com",
+      "age": 120,
+      "course": "Animality"
+    },
+    "8": {
+      "name": "PS Huli",
+      "email": "huli@gmail.com",
+      "age": 99,
+      "Roll_number": 69,
+      "course": "CSE"
+    },
+    "9": {
+      "name": "PS Huli",
+      "email": "huli@gmail.com",
+      "age": 99,
+      "Roll_number": 69,
+      "course": "CSE"
+    },
+    "10": {
+      "name": "paalalli",
+      "email": "huli@gmail.com",
+      "age": 120,
+      "Roll_number": 69,
+      "course": "Animality"
+    },
+    "11": {
+      "name": "paalalli",
+      "email": "huli@gmail.com",
+      "age": 120,
+      "Roll_number": 69,
+      "course": "Animality"
+    }
+  },
+  "next_id": 12
+}
